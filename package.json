@@ -1,0 +1,14 @@
+{
+  "name": "saucedemo-playwright-cucumber",
+  "version": "1.0.0",
+  "description": "Beginner-friendly SauceDemo E2E framework using Playwright, Cucumber, and Page Objects",
+  "private": true,
+  "scripts": {
+    "test": "cucumber-js"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.3.0",
+    "@playwright/test": "^1.55.0",
+    "playwright": "^1.55.0"
+  }
+}
