@@ -1,0 +1,51 @@
+
+name: Playwright BDD Automation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-tests:
+    name: Run Playwright BDD Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Step 3: Install project dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 4: Install Playwright Chromium
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Step 5: Execute Cucumber tests
+      - name: Run Playwright BDD tests
+        run: npm test
+
+      # Step 6: Upload Cucumber HTML report
+      - name: Upload Cucumber HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-html-report
+          path: reports/cucumber-report.html
+          if-no-files-found: ignore
+          retention-days: 14

@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 setDefaultTimeout(30 * 1000);
 
 Before(async function () {
-  this.browser = await chromium.launch({ headless: false });
+  this.browser = await chromium.launch({ headless: true });
   this.context = await this.browser.newContext();
   this.initializePages(await this.context.newPage());
 });
