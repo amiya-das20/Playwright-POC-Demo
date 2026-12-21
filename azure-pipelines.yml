@@ -1,0 +1,31 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  - task: UseNode@1
+    displayName: 'Install Node.js'
+    inputs:
+      version: '20.x'
+
+  - script: npm ci
+    displayName: 'Install dependencies'
+
+  - script: npx playwright install --with-deps chromium
+    displayName: 'Install Playwright Chromium'
+
+  - script: npm test
+    displayName: 'Execute Playwright BDD Tests'
+    env:
+      CI: 'true'
+
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish Cucumber HTML Report'
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: '$(Build.SourcesDirectory)/reports'
+      artifact: 'Cucumber-HTML-Report'
+      publishLocation: 'pipeline'
