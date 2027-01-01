@@ -1,0 +1,50 @@
+
+# ==========================================
+# Azure DevOps CI Pipeline
+# Project: Playwright BDD Automation
+# ==========================================
+
+trigger:
+  branches:
+    include:
+      - feature/devops-foundation
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  nodeVersion: '22.x'
+
+steps:
+
+# Step 1: Checkout source code
+- checkout: self
+  displayName: 'Checkout source code'
+
+# Step 2: Install Node.js
+- task: NodeTool@0
+  displayName: 'Install Node.js'
+  inputs:
+    versionSpec: '$(nodeVersion)'
+
+# Step 3: Install npm dependencies
+- script: npm ci
+  displayName: 'Install npm dependencies'
+
+# Step 4: Install Playwright Chromium
+- script: npx playwright install --with-deps chromium
+  displayName: 'Install Playwright browser'
+
+# Step 5: Execute Cucumber BDD tests
+- script: npm test
+  displayName: 'Execute Playwright BDD tests'
+
+# Step 6: Publish Cucumber HTML report
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish Cucumber HTML report'
+  condition: always()
+  inputs:
+    targetPath: 'reports'
+    artifact: 'Cucumber-Test-Report'
+    publishLocation: 'pipeline'
